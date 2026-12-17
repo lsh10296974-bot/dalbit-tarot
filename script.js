@@ -1,13 +1,13 @@
 const deck = [
-  {name:"연인",symbol:"♡",meaning:"마음의 연결과 선택",love:"서로의 마음을 솔직하게 확인할수록 관계가 깊어질 수 있어요."},
-  {name:"별",symbol:"✧",meaning:"희망과 회복",love:"조급함을 내려놓으면 희망을 다시 발견할 수 있어요."},
-  {name:"달",symbol:"☾",meaning:"불확실함과 직감",love:"상대의 행동을 추측하기보다 사실과 내 감정을 구분해 보세요."},
-  {name:"태양",symbol:"☼",meaning:"기쁨과 긍정",love:"밝고 솔직한 표현이 관계에 좋은 온기를 더할 수 있어요."},
-  {name:"절제",symbol:"⚖",meaning:"균형과 인내",love:"서로의 속도를 존중하고 작은 대화를 이어가는 것이 중요해요."},
-  {name:"힘",symbol:"♌",meaning:"용기와 다정함",love:"상대를 바꾸려 하기보다 차분한 용기로 마음을 전해 보세요."},
-  {name:"은둔자",symbol:"☽",meaning:"성찰과 거리두기",love:"잠시 혼자 생각하는 시간이 관계를 더 선명하게 해줄 수 있어요."},
-  {name:"운명의 수레바퀴",symbol:"✺",meaning:"변화와 새로운 흐름",love:"상황은 달라질 수 있어요. 변화에 열린 태도를 가져보세요."},
-  {name:"여황제",symbol:"❀",meaning:"애정과 풍요",love:"스스로를 아끼는 마음이 건강한 사랑의 바탕이 됩니다."}
+  {name:"연인",symbol:"♡",image:"cards/lovers.webp",meaning:"마음의 연결과 선택",love:"서로의 마음을 솔직하게 확인할수록 관계가 깊어질 수 있어요."},
+  {name:"별",symbol:"✧",image:"cards/star.webp",meaning:"희망과 회복",love:"조급함을 내려놓으면 희망을 다시 발견할 수 있어요."},
+  {name:"달",symbol:"☾",image:"cards/moon.webp",meaning:"불확실함과 직감",love:"상대의 행동을 추측하기보다 사실과 내 감정을 구분해 보세요."},
+  {name:"태양",symbol:"☼",image:"cards/sun.webp",meaning:"기쁨과 긍정",love:"밝고 솔직한 표현이 관계에 좋은 온기를 더할 수 있어요."},
+  {name:"절제",symbol:"⚖",image:"cards/temperance.webp",meaning:"균형과 인내",love:"서로의 속도를 존중하고 작은 대화를 이어가는 것이 중요해요."},
+  {name:"힘",symbol:"♌",image:"cards/strength.webp",meaning:"용기와 다정함",love:"상대를 바꾸려 하기보다 차분한 용기로 마음을 전해 보세요."},
+  {name:"은둔자",symbol:"☽",image:"cards/hermit.webp",meaning:"성찰과 거리두기",love:"잠시 혼자 생각하는 시간이 관계를 더 선명하게 해줄 수 있어요."},
+  {name:"운명의 수레바퀴",symbol:"✺",image:"cards/wheel.webp",meaning:"변화와 새로운 흐름",love:"상황은 달라질 수 있어요. 변화에 열린 태도를 가져보세요."},
+  {name:"여황제",symbol:"❀",image:"cards/empress.webp",meaning:"애정과 풍요",love:"스스로를 아끼는 마음이 건강한 사랑의 바탕이 됩니다."}
 ];
 let topic = "연애운";
 let lastReading = "";
@@ -20,7 +20,7 @@ document.getElementById("draw").addEventListener("click", () => {
   if (!question) { alert("궁금한 질문을 먼저 적어주세요."); document.getElementById("question").focus(); return; }
   const picked = [...deck].sort(() => Math.random() - .5).slice(0,3);
   document.getElementById("cards").innerHTML = picked.map((c,i) =>
-    `<div class="tarot-card"><span class="symbol">${c.symbol}</span><strong>${c.name}</strong><small>${["현재의 흐름","마주한 과제","조언"][i]}</small></div>`
+    `<article class="tarot-card reveal" style="--card-order:${i}"><img class="tarot-art" src="${c.image}" alt="${c.name} 타로 카드 그림"><strong>${c.name}</strong><small>${["현재의 흐름","마주한 과제","조언"][i]}</small></article>`
   ).join("");
   const topicText = {
     "연애운":"새로운 인연을 기다리거나 현재 관계를 돌아보는 시기라면, 나의 마음을 먼저 살피는 것이 좋아요.",
