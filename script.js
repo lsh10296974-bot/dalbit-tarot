@@ -11,7 +11,7 @@ const deck = [
   {name:"여황제",image:"./cards/empress.webp",meaning:"애정과 풍요",love:"스스로를 아끼는 마음이 건강한 사랑의 바탕이 됩니다."}
 ];
 
-const positions = ["현재의 흐름", "마주한 과제", "마음을 위한 조언"];
+const positions = ["과거", "현재", "미래"];
 
 const topicText = {
   "연애운":"새로운 인연을 기다리거나 현재 관계를 돌아보는 시기라면, 나의 마음을 먼저 살피는 것이 좋아요.",
