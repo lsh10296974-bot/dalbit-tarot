@@ -12,6 +12,7 @@ const deck = [
 ];
 
 const positions = ["현재의 흐름", "마주한 과제", "마음을 위한 조언"];
+
 const topicText = {
   "연애운":"새로운 인연을 기다리거나 현재 관계를 돌아보는 시기라면, 나의 마음을 먼저 살피는 것이 좋아요.",
   "재회운":"재회는 한 사람의 바람만으로 결정되지 않아요. 과거의 문제를 이해하고 서로 달라질 준비가 되었는지 살펴보세요.",
@@ -21,8 +22,10 @@ const topicText = {
 let topic = "연애운";
 let chosenSlots = [];
 let selectedCards = [];
+let flippedCards = new Set();
 let lastReading = "";
 let revealed = false;
+let readingFinished = false;
 
 document.querySelectorAll(".choice").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -49,11 +52,20 @@ function shuffle(items) {
 }
 
 function updatePickStatus() {
-  document.getElementById("pick-count").textContent = `선택한 카드 ${chosenSlots.length} / 3`;
+  document.getElementById("pick-count").textContent =
+    `선택한 카드 ${chosenSlots.length} / 3`;
+
   revealButton.disabled = chosenSlots.length !== 3 || revealed;
-  document.getElementById("pick-hint").textContent = revealed
-    ? "내가 고른 카드 3장을 하나씩 눌러 뒤집어 보세요."
-    : "12장 중 마음에 드는 카드 3장을 선택해 주세요. 선택한 순서가 리딩 순서가 됩니다.";
+
+  const hint = document.getElementById("pick-hint");
+
+  if (readingFinished) {
+    hint.textContent = "세 장의 카드가 모두 공개됐어요. 아래에서 해석을 확인하세요.";
+  } else if (revealed) {
+    hint.textContent = `카드를 하나씩 뒤집어 보세요. ${flippedCards.size} / 3장 공개 완료`;
+  } else {
+    hint.textContent = "12장 중 마음에 드는 카드 3장을 선택해 주세요. 선택한 순서가 리딩 순서가 됩니다.";
+  }
 }
 
 function renderSpread() {
@@ -62,8 +74,10 @@ function renderSpread() {
 
     if (revealed && selectedIndex !== -1) {
       const card = selectedCards[selectedIndex];
+
       return `
-        <button class="tarot-card selected-card" type="button" data-selected="${selectedIndex}">
+        <button class="tarot-card selected-card" type="button"
+          data-selected="${selectedIndex}">
           <span class="card-inner">
             <span class="card-face card-back">
               <span class="back-moon">☾</span>
@@ -71,7 +85,8 @@ function renderSpread() {
               <span class="back-stars">✦　✧　✦</span>
             </span>
             <span class="card-face card-front">
-              <img class="tarot-art" src="${card.image}" alt="${card.name}" onerror="this.alt='이미지를 불러오지 못했습니다';this.style.display='none'">
+              <img class="tarot-art" src="${card.image}" alt="${card.name}"
+                onerror="this.alt='이미지를 불러오지 못했습니다';this.style.display='none'">
               <strong>${card.name}</strong>
               <small>${positions[selectedIndex]}</small>
             </span>
@@ -82,7 +97,8 @@ function renderSpread() {
     const disabled = revealed || (chosenSlots.length >= 3 && selectedIndex === -1);
 
     return `
-      <button class="pick-card ${selectedIndex !== -1 ? "picked" : ""} ${revealed ? "not-picked" : ""}" type="button" data-slot="${index}" ${disabled ? "disabled" : ""}>
+      <button class="pick-card ${selectedIndex !== -1 ? "picked" : ""} ${revealed ? "not-picked" : ""}"
+        type="button" data-slot="${index}" ${disabled ? "disabled" : ""}>
         <span class="pick-card-inner">
           <span class="back-moon">☾</span>
           <span class="back-title">DALBIT TAROT</span>
@@ -96,8 +112,10 @@ function renderSpread() {
     button.addEventListener("click", () => {
       const slot = Number(button.dataset.slot);
       const index = chosenSlots.indexOf(slot);
+
       if (index >= 0) chosenSlots.splice(index, 1);
       else if (chosenSlots.length < 3) chosenSlots.push(slot);
+
       renderSpread();
       updatePickStatus();
     });
@@ -105,42 +123,33 @@ function renderSpread() {
 
   spread.querySelectorAll(".selected-card").forEach(button => {
     button.addEventListener("click", () => {
-      button.classList.toggle("flipped");
+      const index = Number(button.dataset.selected);
+
+      if (readingFinished) return;
+
+      if (flippedCards.has(index)) {
+        flippedCards.delete(index);
+        button.classList.remove("flipped");
+      } else {
+        flippedCards.add(index);
+        button.classList.add("flipped");
+      }
+
+      updatePickStatus();
+
+      if (flippedCards.size === 3) {
+        finishReading();
+      }
     });
   });
 }
 
-document.getElementById("draw").addEventListener("click", () => {
-  const question = document.getElementById("question").value.trim();
-  if (!question) {
-    alert("궁금한 질문을 먼저 적어주세요.");
-    return;
-  }
+function finishReading() {
+  if (readingFinished) return;
 
-  chosenSlots = [];
-  selectedCards = [];
-  revealed = false;
-  reading.classList.add("hidden");
-  copyButton.classList.add("hidden");
-  resetButton.classList.add("hidden");
-  revealButton.classList.remove("hidden");
-  document.getElementById("pick-count").classList.remove("hidden");
-
-  renderSpread();
-  updatePickStatus();
-  result.classList.remove("hidden");
-  result.scrollIntoView({behavior:"smooth"});
-});
-
-revealButton.addEventListener("click", () => {
-  if (chosenSlots.length !== 3 || revealed) return;
+  readingFinished = true;
 
   const question = document.getElementById("question").value.trim();
-  selectedCards = shuffle(deck).slice(0, 3);
-  revealed = true;
-
-  renderSpread();
-  updatePickStatus();
 
   const body = selectedCards.map((card, i) =>
     `${i + 1}. ${positions[i]} — ${card.name} (${card.meaning}): ${card.love}`
@@ -149,12 +158,58 @@ revealButton.addEventListener("click", () => {
   lastReading = `달빛타로 · ${topic}\n질문: ${question}\n\n${body}\n\n종합 메시지\n${topicText[topic]}`;
 
   document.getElementById("reading-title").textContent = `${topic} 리딩`;
-  document.getElementById("reading-text").textContent = `${body}\n\n종합 메시지\n${topicText[topic]}`;
+  document.getElementById("reading-text").textContent =
+    `${body}\n\n종합 메시지\n${topicText[topic]}`;
 
   reading.classList.remove("hidden");
   copyButton.classList.remove("hidden");
   resetButton.classList.remove("hidden");
-  reading.scrollIntoView({behavior:"smooth"});
+
+  updatePickStatus();
+
+  setTimeout(() => {
+    reading.scrollIntoView({behavior:"smooth", block:"start"});
+  }, 300);
+}
+
+document.getElementById("draw").addEventListener("click", () => {
+  const question = document.getElementById("question").value.trim();
+
+  if (!question) {
+    alert("궁금한 질문을 먼저 적어주세요.");
+    return;
+  }
+
+  chosenSlots = [];
+  selectedCards = [];
+  flippedCards = new Set();
+  lastReading = "";
+  revealed = false;
+  readingFinished = false;
+
+  reading.classList.add("hidden");
+  copyButton.classList.add("hidden");
+  resetButton.classList.add("hidden");
+  revealButton.classList.remove("hidden");
+  document.getElementById("pick-count").classList.remove("hidden");
+
+  renderSpread();
+  updatePickStatus();
+
+  result.classList.remove("hidden");
+  result.scrollIntoView({behavior:"smooth"});
+});
+
+revealButton.addEventListener("click", () => {
+  if (chosenSlots.length !== 3 || revealed) return;
+
+  selectedCards = shuffle(deck).slice(0, 3);
+  revealed = true;
+
+  renderSpread();
+  updatePickStatus();
+
+  revealButton.classList.add("hidden");
 });
 
 copyButton.addEventListener("click", async () => {
@@ -169,11 +224,16 @@ copyButton.addEventListener("click", async () => {
 resetButton.addEventListener("click", () => {
   chosenSlots = [];
   selectedCards = [];
+  flippedCards = new Set();
   revealed = false;
+  readingFinished = false;
+  lastReading = "";
+
   reading.classList.add("hidden");
   copyButton.classList.add("hidden");
   resetButton.classList.add("hidden");
   revealButton.classList.remove("hidden");
+
   renderSpread();
   updatePickStatus();
 });
