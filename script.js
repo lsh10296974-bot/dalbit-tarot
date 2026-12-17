@@ -64,8 +64,11 @@ function updatePickStatus() {
   } else if (revealed) {
     hint.textContent = `카드를 하나씩 뒤집어 보세요. ${flippedCards.size} / 3장 공개 완료`;
   } else {
-    hint.textContent = "12장 중 마음에 드는 카드 3장을 선택해 주세요. 선택한 순서가 리딩 순서가 됩니다.";
-  }
+  hint.textContent = chosenSlots.length === 0
+  ? "첫 번째 카드를 선택해 주세요. (과거)"
+  : chosenSlots.length === 1
+  ? "좋아요! 두 번째 카드를 선택해 주세요. (현재)"
+  : "마지막 세 번째 카드를 선택해 주세요. (미래)";
 }
 
 function renderSpread() {
